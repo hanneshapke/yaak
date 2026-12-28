@@ -111,8 +111,13 @@ const LANGUAGE_NAMES: &[&str] = &[
     "中文",
     "日本語",
     "한국어",
+    "हिन्दी (Hindi)",
+    "Hindi (Roman / Hinglish)",
 ];
-const LANGUAGE_CODES: &[&str] = &["en", "de", "es", "fr", "pt", "zh", "ja", "ko"];
+
+const LANGUAGE_CODES: &[&str] = &[
+    "en", "de", "es", "fr", "pt", "zh", "ja", "ko", "hi", "hi-Latn",
+];
 
 pub fn run_config_wizard() {
     eprintln!("{}", t!("wizard_title").bold());
@@ -800,5 +805,53 @@ mod tests {
                 provider.name
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod language_selection_tests {
+    use super::{LANGUAGE_CODES, LANGUAGE_NAMES};
+
+    #[test]
+    fn language_names_and_codes_have_equal_length() {
+        assert_eq!(
+            LANGUAGE_NAMES.len(),
+            LANGUAGE_CODES.len(),
+            "Every language name must have a corresponding language code"
+        );
+    }
+
+    #[test]
+    fn hindi_is_available_in_wizard() {
+        let index = LANGUAGE_CODES
+            .iter()
+            .position(|&code| code == "hi")
+            .expect("Hindi must be available in the configuration wizard");
+
+        assert_eq!(LANGUAGE_NAMES[index], "हिन्दी (Hindi)");
+    }
+
+    #[test]
+    fn romanized_hindi_is_available_in_wizard() {
+        let index = LANGUAGE_CODES
+            .iter()
+            .position(|&code| code == "hi-Latn")
+            .expect("Romanized Hindi must be available in the configuration wizard");
+
+        assert_eq!(LANGUAGE_NAMES[index], "Hindi (Roman / Hinglish)");
+    }
+
+    #[test]
+    fn language_codes_are_unique() {
+        let mut codes = LANGUAGE_CODES.to_vec();
+
+        codes.sort_unstable();
+        codes.dedup();
+
+        assert_eq!(
+            codes.len(),
+            LANGUAGE_CODES.len(),
+            "Language codes must be unique"
+        );
     }
 }

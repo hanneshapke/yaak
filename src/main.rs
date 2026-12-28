@@ -388,7 +388,7 @@ fn main() {
              Their current working directory is {}. \
              The user will give you a shell command and you must explain it in detail.\n\n\
              Format your response EXACTLY as follows (use these exact section headers):\n\
-             SUMMARY: A single-sentence summary of what the command does, written in the user's preferred language.\n\n\
+             SUMMARY: A single-sentence summary of what the command does, written in {}.\n\n\
              BREAKDOWN:\n\
              For each part of the command, output a line like:\n\
              PART: <token> | <explanation>\n\
@@ -403,7 +403,7 @@ fn main() {
             Replace every placeholder with actual explanatory content. \
             Include an explanation after the | separator on every PART and EXAMPLE line. \
             Use the exact structural headers shown above.{}",
-            shell_name, os_name, cwd, lang_hint
+            shell_name, os_name, cwd, lang_name, lang_hint
         )
     } else {
         format!(

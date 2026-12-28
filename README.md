@@ -9,7 +9,7 @@
 [![Nix](https://img.shields.io/badge/nix-flake-5277C3)](https://github.com/hanneshapke/yaak#nix--nixos-flakes)
 [![Scoop](https://img.shields.io/badge/scoop-yaak-blue)](https://github.com/hanneshapke/scoop-yaak)
 
-Translate natural language into bash commands using any OpenAI-compatible LLM. Supports 8 languages.
+Translate natural language into bash commands using any OpenAI-compatible LLM. Supports 10 languages.
 
 ```
 $ yaak list all rust files larger than 1MB
@@ -111,13 +111,13 @@ at all, you can save the config anyway. On Unix the config file is written with
 export YAAK_API_BASE="https://api.openai.com/v1"
 export YAAK_API_KEY="sk-..."
 export YAAK_MODEL="gpt-4o-mini"
-export YAAK_LANGUAGE="en"  # en, de, es, fr, pt, zh, ja, ko
+export YAAK_LANGUAGE="en"  # en, de, es, fr, pt, zh, ja, ko, hi, hi-Latn
 export YAAK_NO_UPDATE_CHECK=1  # disable the daily update check
 ```
 
 ## Multi-language support
 
-yaak supports 8 languages for its UI (prompts, errors, menus, labels):
+yaak supports 10 languages for its UI (prompts, errors, menus, labels):
 
 | Code | Language   |
 |------|------------|
@@ -129,6 +129,8 @@ yaak supports 8 languages for its UI (prompts, errors, menus, labels):
 | `zh` | 中文        |
 | `ja` | 日本語      |
 | `ko` | 한국어      |
+| `hi`      | हिन्दी (Hindi) |
+| `hi-Latn` | Romanized Hindi (Hinglish) |
 
 Language is resolved in this order: `--language` flag → `YAAK_LANGUAGE` env var → `language` in config file → system locale → English.
 
@@ -148,6 +150,37 @@ yaak --config
 ```
 
 When a non-English language is selected, yaak also instructs the LLM to respond with explanations in that language (in `--explain` mode), while keeping the structured output format intact.
+
+### Hindi and Romanized Hindi
+
+yaak supports Hindi in both Devanagari and Latin scripts.
+
+```bash
+# Hindi (Devanagari)
+yaak -L hi "वर्तमान डायरेक्टरी की सभी फ़ाइलें दिखाओ"
+
+# Romanized Hindi (Hinglish)
+yaak -L hi-Latn "Current directory ki saari files dikhao"
+
+# Explain a command in Hindi
+yaak -L hi --explain "ls -la"
+
+# Explain a command in Romanized Hindi
+yaak -L hi-Latn --explain "ls -la"
+```
+
+To persist your preferred language, select it using `yaak --config`
+or set the `language` field in your configuration file:
+
+```toml
+language = "hi-Latn"
+```
+
+Regional locale variants such as `hi-IN` and `hi-Latn-IN`
+are normalized to their corresponding supported language options.
+
+Shell commands, flags, paths, and filenames remain unchanged.
+
 
 ## Usage
 

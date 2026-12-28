@@ -359,10 +359,13 @@ fn main() {
                 Familiar English technical terms may be retained."
             }
             "hi-Latn" => {
-                " Use natural conversational Hindi written in the Latin alphabet. \
-                Do not use Devanagari characters in explanatory text. \
-                Familiar English technical terms may be retained. \
-                For example: 'Yeh command saari files dikhati hai.'"
+                " Write explanatory prose in Romanized Hindi (Hinglish), \
+                using the Latin alphabet, not Devanagari. \
+                Use natural conversational Hindi with familiar English \
+                technical terms. \
+                Example summary: Yeh command saari files dikhati hai. \
+                Example explanation: Hidden files bhi dikhata hai. \
+                Preserve original shell commands, arguments and filenames."
             }
             _ => "",
         };
@@ -385,7 +388,7 @@ fn main() {
              Their current working directory is {}. \
              The user will give you a shell command and you must explain it in detail.\n\n\
              Format your response EXACTLY as follows (use these exact section headers):\n\
-             SUMMARY: A single-sentence plain-English summary of what the command does.\n\n\
+             SUMMARY: A single-sentence summary of what the command does, written in the user's preferred language.\n\n\
              BREAKDOWN:\n\
              For each part of the command, output a line like:\n\
              PART: <token> | <explanation>\n\
@@ -395,7 +398,11 @@ fn main() {
              Provide 1-2 short related example variations, each on a line starting with EXAMPLE: <command> | <description>\n\n\
              CAUTION: (only if the command is dangerous or has side effects, otherwise omit this section entirely)\n\
              A short warning about what could go wrong.\n\n\
-             Do NOT use markdown. Do NOT use code fences. Use the exact format above.{}",
+             Do NOT use markdown or code fences. \
+            Do NOT repeat the format instructions or placeholder descriptions. \
+            Replace every placeholder with actual explanatory content. \
+            Include an explanation after the | separator on every PART and EXAMPLE line. \
+            Use the exact structural headers shown above.{}",
             shell_name, os_name, cwd, lang_hint
         )
     } else {

@@ -37,8 +37,8 @@ nix profile install github:hanneshapke/yaak
 nix run github:hanneshapke/yaak -- --help
 
 # Debian / Ubuntu
-curl -LO https://github.com/hanneshapke/yaak/releases/latest/download/yaak_0.1.3_amd64.deb
-sudo dpkg -i yaak_0.1.3_amd64.deb
+curl -LO https://github.com/hanneshapke/yaak/releases/download/v0.2.3/yaak_v0.2.3_amd64.deb
+sudo dpkg -i yaak_v0.2.3_amd64.deb
 
 # Windows (Scoop)
 scoop bucket add yaak https://github.com/hanneshapke/scoop-yaak
@@ -270,8 +270,12 @@ interactive shell records only the `yaak ...` line you typed — the predicted
 command never lands in your history (up-arrow, `Ctrl-R`, etc.).
 
 Enable the shell integration to fix this. It installs a small `yaak` wrapper
-function that replaces the `yaak ...` history entry with the command yaak
-actually executed:
+function that records the command yaak actually executed. In Bash and Fish it
+replaces the `yaak ...` entry; in Zsh it is added after it, so both stay
+searchable.
+
+The install script offers to set this up for you (set `YAAK_SHELL_INTEGRATION=1`
+to accept or `0` to skip without being asked). To enable it manually:
 
 ```bash
 # Bash — add to ~/.bashrc
@@ -299,7 +303,7 @@ result is written to `~/.local/share/yaak/update.json` and surfaced on a later
 run:
 
 ```
-↑ yaak v0.1.6 is available (you have v0.1.5)
+↑ yaak v0.2.3 is available (you have v0.2.2)
 Update now? [Y/n]
 ```
 

@@ -304,8 +304,8 @@
         <p>Downloads the latest release binary, verifies the SHA256 checksum, and installs to <code>~/.local/bin</code>.</p>
         <p>Pin a specific version or change the install directory:</p>
         <div class="doc-code">
-          <span class="t-green">$</span> YAAK_VERSION=v0.0.8 curl -fsSL https://getyaak.ai/install.sh | bash<br>
-          <span class="t-green">$</span> YAAK_INSTALL_DIR=/usr/local/bin curl -fsSL https://getyaak.ai/install.sh | bash
+          <span class="t-green">$</span> curl -fsSL https://getyaak.ai/install.sh | YAAK_VERSION=v{{CLI_VERSION}} bash<br>
+          <span class="t-green">$</span> curl -fsSL https://getyaak.ai/install.sh | YAAK_INSTALL_DIR=/usr/local/bin bash
         </div>
         <h3>Homebrew (macOS / Linux)</h3>
         <div class="doc-code">
@@ -326,8 +326,8 @@
         <h3>Debian / Ubuntu (.deb)</h3>
         <p>A <code>.deb</code> package is attached to each <a href="https://github.com/hanneshapke/yaak/releases">GitHub release</a>. Download and install directly:</p>
         <div class="doc-code">
-          <span class="t-green">$</span> curl -LO https://github.com/hanneshapke/yaak/releases/latest/download/yaak_0.1.3_amd64.deb<br>
-          <span class="t-green">$</span> sudo dpkg -i yaak_0.1.3_amd64.deb
+          <span class="t-green">$</span> curl -LO https://github.com/hanneshapke/yaak/releases/download/v{{CLI_VERSION}}/yaak_v{{CLI_VERSION}}_amd64.deb<br>
+          <span class="t-green">$</span> sudo dpkg -i yaak_v{{CLI_VERSION}}_amd64.deb
         </div>
         <p>Includes bash, zsh and fish shell completions.</p>
         <h3>Scoop (Windows)</h3>

@@ -3,8 +3,11 @@
 # Usage: curl -fsSL https://getyaak.ai/install.sh | bash
 #
 # Environment variables:
-#   YAAK_VERSION      Pin a specific version (e.g. v0.0.8)
+#   YAAK_VERSION      Pin a specific version (e.g. v0.2.3)
 #   YAAK_INSTALL_DIR  Override install directory (default: ~/.local/bin)
+#   YAAK_SHELL_INTEGRATION
+#                     1 = enable shell history integration without asking,
+#                     0 = skip it (default: ask; skipped if there is no terminal)
 
 set -eu
 
@@ -155,6 +158,73 @@ case ":$PATH:" in
     bold ""
     ;;
 esac
+
+# ── shell history integration ────────────────────────────────────────
+
+# Offers to add `yaak --shell-init` to the user's shell config, so commands
+# yaak executes show up in shell history (up-arrow, Ctrl-R).
+setup_shell_integration() {
+  [ "${YAAK_SHELL_INTEGRATION:-}" != "0" ] || return 0
+
+  INIT_SHELL="$(basename "${SHELL:-/bin/sh}")"
+  case "$INIT_SHELL" in
+    zsh)  RC_FILE="${ZDOTDIR:-$HOME}/.zshrc" ;;
+    fish) RC_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/fish/config.fish" ;;
+    bash)
+      RC_FILE="$HOME/.bashrc"
+      # macOS terminals start login shells, which read only the first of these.
+      if [ "$OS" = "Darwin" ]; then
+        RC_FILE="$HOME/.bash_profile"
+        for f in "$HOME/.bash_profile" "$HOME/.bash_login" "$HOME/.profile"; do
+          if [ -f "$f" ]; then RC_FILE="$f"; break; fi
+        done
+      fi
+      ;;
+    *) return 0 ;;
+  esac
+
+  # Pinned older versions may not support --shell-init.
+  "$INSTALL_DIR/yaak" --shell-init "$INIT_SHELL" >/dev/null 2>&1 || return 0
+
+  if grep -q -e '--shell-init' "$RC_FILE" 2>/dev/null; then
+    ok "Shell history integration already present in $RC_FILE"
+    return 0
+  fi
+
+  if [ "${YAAK_SHELL_INTEGRATION:-}" != "1" ]; then
+    bold ""
+    info "yaak can add the commands it runs to your shell history (up-arrow, Ctrl-R)."
+    printf '  Enable this in %s? [Y/n] ' "$RC_FILE"
+    # Never edit the file unless someone was there to answer.
+    if ! read -r REPLY 2>/dev/null < /dev/tty; then
+      printf '\n'
+      REPLY="n"
+    fi
+    case "$REPLY" in
+      [nN]*)
+        info "Skipped. To enable it later, see: https://github.com/$REPO#shell-history-integration"
+        return 0
+        ;;
+    esac
+  fi
+
+  # Use the absolute path: INSTALL_DIR may not be in PATH when this line runs.
+  # shellcheck disable=SC2016
+  case "$INIT_SHELL" in
+    fish) INIT_FORMAT='\n# yaak shell history integration\nif test -x "%s"; "%s" --shell-init %s | source; end\n' ;;
+    *)    INIT_FORMAT='\n# yaak shell history integration\nif [ -x "%s" ]; then eval "$("%s" --shell-init %s)"; fi\n' ;;
+  esac
+
+  # shellcheck disable=SC2059
+  if mkdir -p "$(dirname "$RC_FILE")" 2>/dev/null &&
+    printf "$INIT_FORMAT" "$INSTALL_DIR/yaak" "$INSTALL_DIR/yaak" "$INIT_SHELL" 2>/dev/null >> "$RC_FILE"; then
+    ok "Enabled shell history integration in $RC_FILE (open a new shell to use it)"
+  else
+    err "Could not write to $RC_FILE, skipping shell history integration"
+  fi
+}
+
+setup_shell_integration
 
 bold ""
 printf '  Run yaak --config to get started? [Y/n] '

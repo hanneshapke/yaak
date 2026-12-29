@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.2.3] — 2026-12-29
+
+### Added
+- Hindi (`hi`) and Romanized Hindi / Hinglish (`hi-Latn`) — full translations, selectable with `--language`, `YAAK_LANGUAGE`, the config file and the setup wizard, bringing yaak to 10 languages. Contributed by @manish4102 (#111)
+
+### Changed
+- `yaak --explain` prompts now ask for the summary in the selected language and tell the model to leave commands, flags, paths and filenames untranslated
+- The UI language is no longer mentioned in the prompt that generates commands; it only affects explanations and yaak's own messages
+
+### Fixed
+- Regional language values such as `de-DE`, `pt_BR` or `EN` are now accepted from `--language`, `YAAK_LANGUAGE` and the config file. Previously only the bare lowercase code worked there, and anything else fell back to English
+
+---
+
 ## [0.2.2] — 2026-09-12
 
 ### Added

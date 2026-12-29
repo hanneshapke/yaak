@@ -54,8 +54,8 @@ The flake exposes `packages.<system>.yaak` (also the default package) for
 ## Debian / Ubuntu (.deb)
 
 ```bash
-curl -LO https://github.com/hanneshapke/yaak/releases/download/v0.2.3/yaak_v0.2.3_amd64.deb
-sudo dpkg -i yaak_v0.2.3_amd64.deb
+curl -LO https://github.com/hanneshapke/yaak/releases/download/v0.2.4/yaak_v0.2.4_amd64.deb
+sudo dpkg -i yaak_v0.2.4_amd64.deb
 ```
 
 The `.deb` is built by CI using [`cargo-deb`](https://github.com/kornelski/cargo-deb).

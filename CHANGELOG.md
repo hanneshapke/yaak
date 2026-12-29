@@ -7,8 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [0.2.4] — 2026-12-29
+
 ### Added
 - The install script now offers to enable the shell history integration (`--shell-init`) in your bash, zsh or fish config. Set `YAAK_SHELL_INTEGRATION=1` to accept or `0` to skip without being asked
+
+### Fixed
+- The documented `.deb` download links returned 404 because the filename was missing a `v`
+- The documented `YAAK_VERSION` and `YAAK_INSTALL_DIR` install examples had no effect, because the variable was set for `curl` instead of `bash`
 
 ---
 

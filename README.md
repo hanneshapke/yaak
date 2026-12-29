@@ -37,8 +37,8 @@ nix profile install github:hanneshapke/yaak
 nix run github:hanneshapke/yaak -- --help
 
 # Debian / Ubuntu
-curl -LO https://github.com/hanneshapke/yaak/releases/download/v0.2.3/yaak_v0.2.3_amd64.deb
-sudo dpkg -i yaak_v0.2.3_amd64.deb
+curl -LO https://github.com/hanneshapke/yaak/releases/download/v0.2.4/yaak_v0.2.4_amd64.deb
+sudo dpkg -i yaak_v0.2.4_amd64.deb
 
 # Windows (Scoop)
 scoop bucket add yaak https://github.com/hanneshapke/scoop-yaak
@@ -303,7 +303,7 @@ result is written to `~/.local/share/yaak/update.json` and surfaced on a later
 run:
 
 ```
-↑ yaak v0.2.3 is available (you have v0.2.2)
+↑ yaak v0.2.4 is available (you have v0.2.3)
 Update now? [Y/n]
 ```
 

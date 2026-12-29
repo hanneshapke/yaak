@@ -23,7 +23,7 @@ curl -fsSL https://getyaak.ai/install.sh | bash
 Works on any macOS or Linux box with `curl` and `tar`. Pin a version or redirect the install:
 
 ```bash
-curl -fsSL https://getyaak.ai/install.sh | YAAK_VERSION=v0.2.3 bash
+curl -fsSL https://getyaak.ai/install.sh | YAAK_VERSION=v0.2.4 bash
 curl -fsSL https://getyaak.ai/install.sh | YAAK_INSTALL_DIR=/usr/local/bin bash
 ```
 
@@ -83,8 +83,8 @@ NixOS users can add the flake as an input to their system configuration and drop
 ## Debian / Ubuntu — a proper `.deb`
 
 ```bash
-curl -LO https://github.com/hanneshapke/yaak/releases/download/v0.2.3/yaak_v0.2.3_amd64.deb
-sudo dpkg -i yaak_v0.2.3_amd64.deb
+curl -LO https://github.com/hanneshapke/yaak/releases/download/v0.2.4/yaak_v0.2.4_amd64.deb
+sudo dpkg -i yaak_v0.2.4_amd64.deb
 ```
 
 A `.deb` package ships with every GitHub release, built via `cargo-deb` as part of the CI pipeline. It includes the binary, license, and shell completions for bash, zsh, and fish. Works on Debian, Ubuntu, Pop!_OS, Linux Mint, and anything else that speaks `dpkg`.

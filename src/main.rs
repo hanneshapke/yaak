@@ -116,7 +116,7 @@ struct Args {
     #[arg(long, default_value = "20")]
     limit: usize,
 
-    /// UI language: en, de, es, fr (overrides YAAK_LANGUAGE / config)
+    /// UI language: en, de, es, fr, pt, zh, ja, ko, hi, hi-Latn (overrides YAAK_LANGUAGE / config)
     #[arg(short = 'L', long, env = "YAAK_LANGUAGE")]
     language: Option<String>,
 
@@ -137,21 +137,44 @@ struct Args {
     internal_update_check: bool,
 }
 
+/// Normalize a supported locale while preserving the script
+/// distinction between Hindi and Romanized Hindi.
+fn normalize_locale(language: &str) -> Option<&'static str> {
+    let normalized = language.trim().replace('_', "-").to_ascii_lowercase();
+
+    let mut parts = normalized.split('-');
+
+    match parts.next()? {
+        "hi" => {
+            if parts.next() == Some("latn") {
+                Some("hi-Latn")
+            } else {
+                Some("hi")
+            }
+        }
+        "en" => Some("en"),
+        "de" => Some("de"),
+        "es" => Some("es"),
+        "fr" => Some("fr"),
+        "pt" => Some("pt"),
+        "zh" => Some("zh"),
+        "ja" => Some("ja"),
+        "ko" => Some("ko"),
+        _ => None,
+    }
+}
+
 /// Resolve the UI language from the CLI flag, the config file, or the system
 /// locale (in that order) and install it as the active locale.
 fn set_locale(cli_language: Option<String>) {
     let lang = cli_language
         .or_else(|| load_config().language)
-        .unwrap_or_else(|| {
-            sys_locale::get_locale()
-                .and_then(|l| l.split(['-', '_']).next().map(String::from))
-                .unwrap_or_else(|| "en".into())
-        });
-    let lang = match lang.as_str() {
-        "en" | "de" | "es" | "fr" | "pt" | "zh" | "ja" | "ko" => lang,
-        _ => "en".into(),
-    };
-    rust_i18n::set_locale(&lang);
+        .or_else(sys_locale::get_locale)
+        .unwrap_or_else(|| "en".into());
+
+    let lang = normalize_locale(&lang).unwrap_or("en");
+
+    rust_i18n::set_locale(lang);
 }
 
 fn main() {
@@ -323,15 +346,37 @@ fn main() {
         "zh" => "Chinese",
         "ja" => "Japanese",
         "ko" => "Korean",
+        "hi" => "Hindi written in Devanagari script",
+        "hi-Latn" => {
+            "Conversational Hindi written in the Latin alphabet (Romanized Hindi or Hinglish)"
+        }
         _ => "English",
     };
     let lang_hint = if locale != "en" {
+        let script_hint = match locale.as_str() {
+            "hi" => {
+                " Use natural Hindi in Devanagari script. \
+                Familiar English technical terms may be retained."
+            }
+            "hi-Latn" => {
+                " Write explanatory prose in Romanized Hindi (Hinglish), \
+                using the Latin alphabet, not Devanagari. \
+                Use natural conversational Hindi with familiar English \
+                technical terms. \
+                Example summary: Yeh command saari files dikhati hai. \
+                Example explanation: Hidden files bhi dikhata hai. \
+                Preserve original shell commands, arguments and filenames."
+            }
+            _ => "",
+        };
+
         format!(
             "\n\nThe user's preferred language is {}. \
-             Write all explanatory text (summaries, descriptions, cautions) in {}. \
-             Keep the structural headers (SUMMARY:, BREAKDOWN:, PART:, EXAMPLES:, EXAMPLE:, CAUTION:) \
-             exactly as shown — they are parsing markers.",
-            lang_name, lang_name
+            Write all explanatory text (summaries, descriptions, cautions) in {}. \
+            Keep the structural headers (SUMMARY:, BREAKDOWN:, PART:, EXAMPLES:, EXAMPLE:, CAUTION:) \
+            exactly as shown — they are parsing markers.{} \
+            Keep shell commands, flags, paths, filenames, and technical identifiers unchanged.",
+            lang_name, lang_name, script_hint
         )
     } else {
         String::new()
@@ -343,7 +388,7 @@ fn main() {
              Their current working directory is {}. \
              The user will give you a shell command and you must explain it in detail.\n\n\
              Format your response EXACTLY as follows (use these exact section headers):\n\
-             SUMMARY: A single-sentence plain-English summary of what the command does.\n\n\
+             SUMMARY: A single-sentence summary of what the command does, written in {}.\n\n\
              BREAKDOWN:\n\
              For each part of the command, output a line like:\n\
              PART: <token> | <explanation>\n\
@@ -353,8 +398,12 @@ fn main() {
              Provide 1-2 short related example variations, each on a line starting with EXAMPLE: <command> | <description>\n\n\
              CAUTION: (only if the command is dangerous or has side effects, otherwise omit this section entirely)\n\
              A short warning about what could go wrong.\n\n\
-             Do NOT use markdown. Do NOT use code fences. Use the exact format above.{}",
-            shell_name, os_name, cwd, lang_hint
+             Do NOT use markdown or code fences. \
+            Do NOT repeat the format instructions or placeholder descriptions. \
+            Replace every placeholder with actual explanatory content. \
+            Include an explanation after the | separator on every PART and EXAMPLE line. \
+            Use the exact structural headers shown above.{}",
+            shell_name, os_name, cwd, lang_name, lang_hint
         )
     } else {
         format!(
@@ -369,8 +418,8 @@ fn main() {
              Only prefix a command with sudo when the operation genuinely requires root privileges \
              (e.g. package installation, systemd service management, binding privileged ports). \
              Never use sudo for file operations in the user's home directory or for commands that \
-             do not require elevated privileges.{}",
-            shell_name, os_name, cwd, os_name, lang_hint
+             do not require elevated privileges.",
+            shell_name, os_name, cwd, os_name
         )
     };
 
@@ -927,5 +976,82 @@ mod tests {
         unsafe { std::env::remove_var("YAAK_RECORD_FILE") };
         assert_eq!(std::fs::read_to_string(&path).unwrap(), "echo hi");
         let _ = std::fs::remove_dir_all(&dir);
+    }
+}
+
+#[cfg(test)]
+mod locale_tests {
+    use super::normalize_locale;
+
+    #[test]
+    fn supports_hindi() {
+        assert_eq!(normalize_locale("hi"), Some("hi"));
+    }
+
+    #[test]
+    fn supports_romanized_hindi() {
+        assert_eq!(normalize_locale("hi-Latn"), Some("hi-Latn"));
+    }
+
+    #[test]
+    fn normalizes_regional_hindi_locales() {
+        for locale in ["hi-IN", "hi_Deva_IN", "hi-Deva-IN"] {
+            assert_eq!(
+                normalize_locale(locale),
+                Some("hi"),
+                "Failed for locale: {locale}"
+            );
+        }
+    }
+
+    #[test]
+    fn preserves_romanized_hindi_script() {
+        for locale in ["hi-Latn", "hi-Latn-IN", "hi_Latn_IN", "HI-LATN", "hi-latn"] {
+            assert_eq!(
+                normalize_locale(locale),
+                Some("hi-Latn"),
+                "Failed for locale: {locale}"
+            );
+        }
+    }
+
+    #[test]
+    fn preserves_existing_languages() {
+        for locale in ["en", "de", "es", "fr", "pt", "zh", "ja", "ko"] {
+            assert_eq!(
+                normalize_locale(locale),
+                Some(locale),
+                "Failed for locale: {locale}"
+            );
+        }
+    }
+
+    #[test]
+    fn normalizes_existing_regional_locales() {
+        assert_eq!(normalize_locale("en-US"), Some("en"));
+        assert_eq!(normalize_locale("de-DE"), Some("de"));
+        assert_eq!(normalize_locale("pt_BR"), Some("pt"));
+        assert_eq!(normalize_locale("ja-JP"), Some("ja"));
+        assert_eq!(normalize_locale("zh-CN"), Some("zh"));
+        assert_eq!(normalize_locale("ko-KR"), Some("ko"));
+    }
+
+    #[test]
+    fn handles_unsupported_locales() {
+        assert_eq!(normalize_locale("xx-XX"), None);
+        assert_eq!(normalize_locale(""), None);
+        assert_eq!(normalize_locale("unknown"), None);
+    }
+
+    #[test]
+    fn handles_case_and_whitespace() {
+        assert_eq!(normalize_locale(" HI "), Some("hi"));
+        assert_eq!(normalize_locale(" HI-LATN "), Some("hi-Latn"));
+        assert_eq!(normalize_locale("EN"), Some("en"));
+    }
+
+    #[test]
+    fn falls_back_to_english_for_unsupported_locale() {
+        assert_eq!(normalize_locale("xx-XX").unwrap_or("en"), "en");
     }
 }

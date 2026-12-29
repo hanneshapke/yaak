@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- The install script now offers to enable the shell history integration (`--shell-init`) in your bash, zsh or fish config. Set `YAAK_SHELL_INTEGRATION=1` to accept or `0` to skip without being asked
+
 ---
 
 ## [0.2.3] — 2026-12-29
